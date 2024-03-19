@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <body style="background-color: #2E97A7"></body>
+    <style>
+        h2{
+            color: #EEEEEE;
+            text-align:center ;
+            font-size: 1000;
+            font-style: bold;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+  
+       select{
+        background-color: #EEEEEE;
+        border: none;
+        border-radius: 15px;
+        position:relative;
+        margin: 50px;
+        padding-left: 0;
+       }
+       button{
+        position: relative;
+        left: 30%;
+        height: 50px;
+        width: 700px;
+        border: none;
+        border-radius: 15px;
+        text-align: center;
+        background-color: #1AACAC;
+        color: #EEEEEE;
+        font-size: large;
+        font-weight: 300;
+        font-family: Arial, Helvetica, sans-serif;
+        transition-duration: 0.4s;
+        cursor: pointer;
+       }
+       button:hover {
+        background-color: rgb(38, 122, 135);
+        color: white;
+      }
+      @keyframes zoom-in-zoom-out {
+        0% {
+          transform: scale(1, 1);
+        }
+        50% {
+          transform: scale(1.5, 1.5);
+        }
+        100% {
+          transform: scale(1, 1);
+        }
+    }
+      .FirstPicture{
+        position: relative;
+        left: 30%;
+        animation: zoom-in-zoom-out 1s ease infinite;
+      }
+    .SecondPicture {
+        position: relative;
+        left: 40%;
+        animation: zoom-in-zoom-out 1s ease infinite;
+    }
+    .teamSelect {
+        position: relative;
+        left:30%;
+    }
+    .teamSelect2 {
+        position: relative;
+        left:40%;
+    }
+    .resultSection {
+        color: #EEEEEE;
+        position: relative;
+        padding-top: 20px;
+        text-align: center;
+        font-size: 20px;
+        font-weight: 100;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA Winner Predictor</title>
+</head>
+<body>
+     
+    <h2>Select Two NBA Teams:</h2>
+    <div>   
+        <picture id= "FirstPicture" class = "FirstPicture">
+        </picture>
+        <picture id = "SecondPicture" class="SecondPicture">
+        </picture>
+    </div>
+    <div>
+        <select id="teamSelect" class = "teamSelect">
+            <option value="" disabled selected>Select a team</option>
+        </select>
+        <select id="teamSelect2" class = "teamSelect2">
+            <option value="" disabled selected>Select a team</option>
+        </select>
+    </div>
+    <div>
+        <button type="button" onclick="predict()">Predict</button>
+    </div>
+    <div id="resultSection" class = "resultSection">
+        <!-- Result will be displayed here -->
+    </div>
+   
+    <script>
+        var arr = ["Atlanta Hawks",
+        "Boston Celtics",
+        "Brooklyn Nets",
+        "Charlotte Hornets",
+        "Chicago Bulls",
+        "Cleveland Cavaliers",
+        "Dallas Mavericks",
+        "Denver Nuggets",
+        "Detroit Pistons",
+        "Golden State Warriors",
+        "Houston Rockets",
+        "Indiana Pacers",
+        "LA Clippers",
+        "Los Angeles Lakers",
+        "Memphis Grizzlies",
+        "Miami Heat",
+        "Milwaukee Bucks",
+        "Minnesota Timberwolves",
+        "New Orleans Hornets",
+        "New York Knicks",
+        "Oklahoma City Thunder",
+        "Orlando Magic",
+        "Philadelphia Sixers",
+        "Phoenix Suns",
+        "Portland Trail Blazers",
+        "Sacramento Kings",
+        "San Antonio Spurs",
+        "Toronto Raptors",
+        "Utah Jazz",
+        "Washington Wizards"];
+      
+        // Function to populate the dropdown box with NBA teams
+        function populateDropdown() {
+            var dropdown = document.getElementById("teamSelect");
+            fetch('../csv/ratings.csv')
+            .then(response => response.text())
+            .then(data => {
+                console.log(data); // Check the entire data
+                var rows = data.split('\n');
+                console.log(rows.length); // Check the number of rows
+                for (var i = 0; i < rows.length - 1; i++) {
+                    // Skip processing empty rows
+                    if (rows[i].trim() === "") {
+                        continue;
+                    }
+                    var team = rows[i].split(',')[0].trim();
+                    var option = document.createElement("option");
+                    option.text = arr[i];
+                    dropdown.add(option);
+                }
+            });
+        }
+        function populateDropdown2() {
+            var dropdown = document.getElementById("teamSelect2");
+
+            // Replace 'nba_teams.csv' with your actual CSV file path
+            fetch('../csv/ratings.csv')
+            .then(response => response.text())
+            .then(data => {
+                console.log(data); // Check the entire data
+                var rows = data.split('\n');
+                console.log(rows.length); // Check the number of rows
+                for (var i = 0; i < rows.length - 1; i++) {
+                    // Skip processing empty rows
+                    if (rows[i].trim() === "") {
+                        continue;
+                    }
+                    var team = rows[i].split(',')[0].trim();
+                    var option = document.createElement("option");
+                    option.text = arr[i];
+                    dropdown.add(option);
+                }
+            });
+        }
+        // Call the function to populate the dropdown
+        
+        populateDropdown();
+        populateDropdown2();
+        var UserInput = [];
+        var UserInput2 = [];
+        var input = [];
+        var selectedTeam = '';
+        // Function to display team stats based on selection
+        function displayTeamStats() {
+            selectedTeam = document.getElementById("teamSelect").value;
+            console.log(selectedTeam);
+            FirstPicture = "<img src = '../images/" + selectedTeam + ".png'>";
+            console.log(FirstPicture);
+            document.getElementById("FirstPicture").innerHTML = FirstPicture;
+            // Replace 'nba_teams.csv' with your actual CSV file path
+            fetch('../csv/ratings.csv')
+            .then(response => response.text())
+            .then(data => {
+                var rows = data.split('\n');
+                for (var i = 1; i < rows.length; i++) {
+                    // Skip processing empty rows
+                    if (rows[i].trim() === "") {
+                        continue;
+                    }
+                    UserInput = [];
+                    var columns = rows[i].split(',');
+                    var team = columns[0].trim();
+                    if (team === selectedTeam) {
+                        var stats = "<h3>" + team + "</h3>";
+                        stats += "<p>Offensive Rating: " + columns[1].trim() + "</p>";
+                        UserInput.push(columns[1].trim());
+                        stats += "<p>Defensive Rating: " + columns[2].trim() + "</p>";
+                        UserInput.push(columns[2].trim());
+                        stats += "<p>Offensive Rebound: " + columns[3].trim() + "</p>";
+                        UserInput.push(columns[3].trim());
+                        stats += "<p>Turnover: " + columns[4].trim() + "</p>";
+                        UserInput.push(columns[4].trim());
+                        stats += "<p>Effective Field Goals: " + columns[5].trim() + "</p>";
+                        UserInput.push(columns[5].trim());
+                        stats += "<p>Free Throw Attempt: " + columns[6].trim() + "</p>";
+                        UserInput.push(columns[6].trim());
+                        stats += "<p>Field Goal Percentage: " + columns[7].trim() + "</p>";
+                        UserInput.push(columns[7].trim());
+                        stats += "<p>3 Point Percentage: " + columns[8].trim() + "</p>";
+                        UserInput.push(columns[8].trim());
+                        stats += "<p>3 Point Attempt: " + columns[9].trim() + "</p>";
+                        UserInput.push(columns[9].trim());
+                        stats += "<p>Assist to Turnover Ratio: " + columns[10].trim() + "</p>";
+                        UserInput.push(columns[10].trim());
+                        stats += "<p>Pace: " + columns[11].trim() + "</p>";
+                        UserInput.push(columns[11].trim());
+                        console.log(UserInput);
+                        // Add more stats as needed
+                        document.getElementById("teamStats").innerHTML = stats;
+                        break;
+                        
+                    }
+                }
+            });
+        }
+        var selectedTeam2;
+        function displayTeamStats2() {
+            selectedTeam2 = document.getElementById("teamSelect2").value;
+            console.log(selectedTeam2);
+            SecondPicture = "<img src = '../images/" + selectedTeam2 + ".png'>";
+            document.getElementById("SecondPicture").innerHTML = SecondPicture;
+            // Replace 'nba_teams.csv' with your actual CSV file path
+            fetch('../csv/ratings.csv')
+            .then(response => response.text())
+            .then(data => {
+                var rows = data.split('\n');
+                for (var i = 1; i < rows.length; i++) {
+                    // Skip processing empty rows
+                    if (rows[i].trim() === "") {
+                        continue;
+                    }
+                    UserInput2 = [];
+                    var columns = rows[i].split(',');
+                    var team = columns[0].trim();
+                    if (team === selectedTeam2) {
+                        var stats = "<h3>" + team + "</h3>";
+                        stats += "<p>Offensive Rating: " + columns[1].trim() + "</p>";
+                        UserInput2.push(columns[1].trim());
+                        stats += "<p>Defensive Rating: " + columns[2].trim() + "</p>";
+                        UserInput2.push(columns[2].trim());
+                        stats += "<p>Offensive Rebound: " + columns[3].trim() + "</p>";
+                        UserInput2.push(columns[3].trim());
+                        stats += "<p>Turnover: " + columns[4].trim() + "</p>";
+                        UserInput2.push(columns[4].trim());
+                        stats += "<p>Effective Field Goals: " + columns[5].trim() + "</p>";
+                        UserInput2.push(columns[5].trim());
+                        stats += "<p>Free Throw Attempt: " + columns[6].trim() + "</p>";
+                        UserInput2.push(columns[6].trim());
+                        stats += "<p>Field Goal Percentage: " + columns[7].trim() + "</p>";
+                        UserInput2.push(columns[7].trim());
+                        stats += "<p>3 Point Percentage: " + columns[8].trim() + "</p>";
+                        UserInput2.push(columns[8].trim());
+                        stats += "<p>3 Point Attempt: " + columns[9].trim() + "</p>";
+                        UserInput2.push(columns[9].trim());
+                        stats += "<p>Assist to Turnover Ratio: " + columns[10].trim() + "</p>";
+                        UserInput2.push(columns[10].trim());
+                        stats += "<p>Pace: " + columns[11].trim() + "</p>";
+                        UserInput2.push(columns[11].trim());
+                        console.log(UserInput2);
+                        document.getElementById("teamStats2").innerHTML = stats;
+                        break;
+                    }
+                }
+               
+            });
+        }
+        function predict() {
+            input = [];
+            input = UserInput.concat(UserInput2);
+            console.log(input);
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/templates/index.html", true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var result = JSON.parse(xhr.responseText).result;
+                    var result_prob = JSON.parse(xhr.responseText).result_prob;
+                    console.log (result_prob);
+                    HomeTeamProb = result_prob[1] ;
+                    AwayTeamProb = result_prob[0];
+                    
+                    if (result == 1){
+                        document.getElementById("resultSection").innerHTML = " Predicted Winner: " + selectedTeam +
+                        "<br/>" + "Percentage of winning: " + ((HomeTeamProb * 100).toFixed(2)) + "%";
+                   
+                
+                    }
+                    else{
+                        document.getElementById("resultSection").innerHTML = " Predicted Winner: " + selectedTeam2 + 
+                        "<br/>" + "Percentage of winning: " + ((AwayTeamProb*100).toFixed(2)) + "%";
+                    }
+                   
+                }
+            };
+            xhr.send(JSON.stringify({ input: input }));
+        }
+
+        // Event listener for dropdown change
+        document.getElementById("teamSelect").addEventListener("change", displayTeamStats);
+        document.getElementById("teamSelect2").addEventListener("change", displayTeamStats2);
+    </script>
+</body>
+</html>
